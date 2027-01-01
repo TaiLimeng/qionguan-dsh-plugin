@@ -2,3 +2,6 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+
+# 穷观学习知识云索引（由本机穷观学习内嵌数据提取，不随公开仓库分发）
+data/
