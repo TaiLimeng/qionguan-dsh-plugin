@@ -288,7 +288,7 @@ npm run test:single
 ## 第三方组件
 
 - `unpdf`（MIT）及其打包的 PDF.js（Apache-2.0 等）用于本地 PDF 文本提取；许可证原文随 `vendor/unpdf/LICENSE` 与 `vendor/unpdf/dist/licenses/` 分发。
-- 知识云索引由本机穷观学习 V2.5.2 内嵌知识数据提取，仅供本机连接使用；不构成对穷观学习内容的再分发授权。
+- 知识云索引（`data/knowledge.json.gz`）由本机穷观学习 V2.5.2 内嵌知识数据提取，已获开发者许可，随本仓库与发布压缩包一并分发。
 - 错题本读写使用 Node/Electron 内置的 HTTP 客户端与 WebSocket，不额外依赖第三方库。
 
 ## 开发与验证记录
