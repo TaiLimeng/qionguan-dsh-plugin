@@ -1,0 +1,3 @@
+- insert:
+    - id: qiongguan-learning
+      name: '@local/qionguan-learning'

@@ -1,0 +1,48 @@
+{
+  "name": "@local/qionguan-learning",
+  "version": "2.2.0",
+  "private": true,
+  "description": "把本机穷观学习的资料库、知识云与错题本接入 DSH：带参考资料的审题、公式与角标格式门禁、答案自洽抽检、生成并审查知识点/题目/答案、成卷上传、检索与资料管理，以及按对话开启的学习日程日历。",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "data",
+    "vendor",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "test",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "test:single": "node --test --test-isolation=none"
+  },
+  "engines": {
+    "dsh": ">=0.4.0-rc.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}
