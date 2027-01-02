@@ -1,0 +1,78 @@
+{
+  "format": 1,
+  "title": {
+    "zh": "穷观学习插件索引",
+    "en": "Qionguan Learning Plugin Index"
+  },
+  "description": {
+    "zh": "穷观学习连接器的 DSH 插件索引，供「发现」页添加索引源后搜索并安装。",
+    "en": "DSH plugin index for the Qionguan Learning connector."
+  },
+  "metadata": {
+    "categories": {
+      "study": {
+        "title": {
+          "zh": "学习",
+          "en": "Study"
+        }
+      }
+    },
+    "labels": {
+      "question-bank": {
+        "title": {
+          "zh": "题库",
+          "en": "Question Bank"
+        }
+      }
+    },
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "@local/qionguan-learning",
+      "title": {
+        "zh": "穷观学习连接器",
+        "en": "Qionguan Learning Connector"
+      },
+      "description": {
+        "zh": "连接穷观学习桌面端：上传本机资料库、出题与审题排版、错题复习，并支持学习日历。",
+        "en": "Connects to the Qionguan Learning desktop app: local library upload, formatted question practice and review, and study calendar."
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2IiBmaWxsPSJub25lIj4KICA8cGF0aCBkPSJNMTcuOCAxMS42QzE0LjcgOS43IDExLjIgOS4xIDcuMiAxMFYyNS41QzExLjIgMjQuNiAxNC43IDI1LjIgMTcuOCAyN1YxMS42WiIgZmlsbD0iIzQ4N0RCQiIvPgogIDxwYXRoIGQ9Ik0xOC4yIDExLjZDMjEuMyA5LjcgMjQuOCA5LjEgMjguOCAxMFYyNS41QzI0LjggMjQuNiAyMS4zIDI1LjIgMTguMiAyN1YxMS42WiIgZmlsbD0iIzdCQThERiIvPgogIDxwYXRoIGQ9Ik0xOCAxMS43VjI2LjkiIHN0cm9rZT0iIzIwMzY1NCIgc3Ryb2tlLXdpZHRoPSIxLjM1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNMTEuMiAxNC40QzEyLjkgMTQuMSAxNC41IDE0LjIgMTYgMTQuOE0xMS4yIDE4LjJDMTIuOSAxNy45IDE0LjUgMTggMTYgMTguNk0yMiAxNC44QzIzLjUgMTQuMiAyNS4xIDE0LjEgMjYuOCAxNC40TTIyIDE4LjZDMjMuNSAxOCAyNS4xIDE3LjkgMjYuOCAxOC4yIiBzdHJva2U9IiNFQUYzRkYiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNMjUuMyAxMC45TDI3LjEgNy45IiBzdHJva2U9IiNEOThCMzUiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIyOCIgY3k9IjYuMyIgcj0iMiIgZmlsbD0iI0UzOUE0MyIvPgogIDxjaXJjbGUgY3g9IjI1IiBjeT0iMTEuMyIgcj0iMSIgZmlsbD0iI0UzOUE0MyIvPgo8L3N2Zz4K",
+      "author": "TaiLimeng",
+      "homepage": "https://github.com/TaiLimeng/qionguan-dsh-plugin",
+      "repository": {
+        "url": "https://github.com/TaiLimeng/qionguan-dsh-plugin"
+      },
+      "metadata": {
+        "category": "study",
+        "keywords": [
+          "穷观学习",
+          "DSH",
+          "题库",
+          "错题本",
+          "学习日历",
+          "数学排版"
+        ],
+        "labels": [
+          "question-bank"
+        ],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "2.2.1",
+          "publishTimestamp": 1798892886,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/TaiLimeng/qionguan-dsh-plugin",
+            "commit": "91188c280a50286608bcc8f506ee7b3a228e6be8"
+          },
+          "engines": {
+            "dsh": ">=0.4.0-rc.1"
+          }
+        }
+      ]
+    }
+  ]
+}
