@@ -48,6 +48,37 @@ test('公式格式：$...$ 内的 ^ 与 _ 不算违例，但 Unicode 上标/全�
   assert.ok(keys('$x 的 2 次方$').includes('power-word'));
 });
 
+test('公式格式：ASCII 斜杠分数（带字母/根号）被拦，真正的单位放行', () => {
+  const badCases = [
+    '速度 $v=s/t$，位移 $s=vt$',
+    '向心加速度 $a=v^2/r=\\omega^2 r=4\\pi^2 r/T^2$',
+    '角速度 $\\omega=2\\pi/T$',
+    '万有引力 $F=GMm/r^2$',
+    '临界条件 $v=\\sqrt{2h/g}$',
+    '速度之间 $v_y/v_x=\\tan\\theta$',
+    '结果写成 $1/2$ 也不合规',
+    '根号里套分式 $\\sqrt{v^2/r}$',
+    '普通文字里写成 v=s/t 也不行',
+  ];
+  for (const text of badCases) {
+    const issues = lintMathText(text);
+    assert.ok(issues.some(issue => issue.key === 'ascii-slash-fraction'), `期望拦截 ASCII 斜杠，实际 ${JSON.stringify(issues)}：${text}`);
+  }
+  const okCases = [
+    '物体以 $v_0=10\\ \\text{m/s}$ 的速度运动，加速度 $a=2\\ \\text{m/s}^2$',
+    '速度 $v=72\\ \\mathrm{km/h}$，密度 $\\rho=1\\ \\text{g/cm}^3$',
+    '单位写成 $\\text{J/(kg·℃)}$、$\\text{m/s}^2$ 可以',
+    '$v=72 km/h$、$a=10 m/s^2$、$J/(kg·℃)$',
+    '速度单位 m/s，加速度单位 m/s^2',
+    '分式 $\\frac{s}{t}$、$\\frac{v^2}{r}$、$\\frac{GMm}{r^2}$、$\\sqrt{\\frac{2h}{g}}$ 合规',
+    '时间写 2026/12/31，链接 https://example.com/a/b 不算分数',
+  ];
+  for (const text of okCases) {
+    const issues = lintMathText(text);
+    assert.ok(!issues.some(issue => issue.key === 'ascii-slash-fraction'), `不应误报：${text} -> ${JSON.stringify(issues)}`);
+  }
+});
+
 test('公式格式：stripMathSpans 能剥离 $$ 与 $ 公式段', () => {
   const plain = stripMathSpans('速度 $v=20\\ \\text{m/s}$，能量 $$E=mc^2$$ 结束');
   assert.ok(!plain.includes('m/s'));

@@ -42,6 +42,7 @@ import { expandUserPath } from './lib/qg-paths.js';
 import {
   createDefaultStudyScheduleStore,
 } from './lib/study-schedule.js';
+import { detectStudyPlan, extractStudyPlanText } from './lib/study-plan-detect.js';
 
 const LIBRARY_ACTIONS = ['status', 'search', 'upload', 'list', 'remove', 'connect'];
 const LIBRARY_OUTPUT_SCHEMA = {
@@ -472,7 +473,8 @@ async function runModelGeneration(pkg, ctx, exec) {
       if (attempt < 3) {
         feedback = '公式/角标格式不合规（硬性要求，逐题检查）：' + describeMathIssues(formatIssues)
           + '。所有数学量（分式、根号、上下标、单位上标如 \\text{m/s}^2、角度 37^\\circ、下标 v_0 / m_A / F_{\\text{合}}）必须写在 $...$ 里用 LaTeX；'
-          + '不得用 ／ 或 / 当分数线、不得写“的…次方”、不得用 ½ / ÷ / √(…) / Unicode 上标字符（如 m/s²）、不得把 ^ 或 _ 留在 $...$ 外面。请逐题修正后完整重出整组题。';
+          + '分式一律写 \\frac{}{}（根号内也一样，如 \\sqrt{\\frac{2h}{g}}），不得用 ／ 或 ASCII / 当分数线（如 1/2、$v=s/t$、$a=v^2/r$、$\\omega=2\\pi/T$、$F=GMm/r^2$、$\\sqrt{2h/g}$ 都不合规）；只有真正的单位才可以把斜杠放在 \\text{} 里（如 \\text{m/s}、\\text{m/s}^2）；'
+          + '不得写“的…次方”、不得用 ½ / ÷ / √(…) / Unicode 上标字符（如 m/s²）、不得把 ^ 或 _ 留在 $...$ 外面。请逐题修正后完整重出整组题。';
         continue;
       }
       // 第 3 次仍不合规：不丢题，带格式警告返回，由渲染层提示人工改写。
@@ -514,6 +516,38 @@ function subjectView(subject) {
 function scheduleSessionId(agent) {
   const id = agent?.session?.id || agent?.sessionId || agent?.id;
   return id ? String(id).trim() : '';
+}
+
+/**
+ * 监听会话事件：当对话里出现学习计划/复习规划/作息时间表等规划类文档时，
+ * 自动开启当前对话的学习日历（不需要用户手动开启，也不会自动写入具体日程）。
+ */
+export function attachStudyPlanAutoEnable(ctx, scheduleStore) {
+  if (!ctx || typeof ctx.on !== 'function') return false;
+  const autoEnabled = new Set();
+  ctx.on('session/event', (session, event) => {
+    try {
+      if (!session || !event) return;
+      if (session.header?.origin === 'subagent') return;
+      if (event.type !== 'assistant/message' && event.type !== 'user/message') return;
+      const sid = scheduleSessionId({ session });
+      if (!sid || autoEnabled.has(sid)) return;
+      const text = extractStudyPlanText(event);
+      if (!text) return;
+      const plan = detectStudyPlan(text);
+      if (!plan) return;
+      const result = scheduleStore.enable(sid);
+      autoEnabled.add(sid);
+      if (!result.alreadyEnabled && typeof ctx.logger?.info === 'function') {
+        ctx.logger.info(`qionguan: 对话中出现学习规划（${plan.reason}），已自动开启学习日历：${sid}`);
+      }
+    } catch (error) {
+      if (typeof ctx.logger?.warn === 'function') {
+        ctx.logger.warn('qionguan: 学习日历自动开启检查失败:', error?.message || error);
+      }
+    }
+  });
+  return true;
 }
 
 function scheduleWeekdayLabel(date) {
@@ -658,6 +692,7 @@ export const inject = ['tools'];
 
 export function apply(ctx) {
   const scheduleStore = createDefaultStudyScheduleStore();
+  attachStudyPlanAutoEnable(ctx, scheduleStore);
   const libraryTool = {
     name: 'qg_library',
     description: [
@@ -1122,6 +1157,7 @@ export function apply(ctx) {
     description: [
       '管理当前对话右上角的“学习日程”日历组件。',
       '只有在用户于本对话中明确要求开启/使用学习日程或学习日历组件时，才可调用 action=enable；用户未明确要求使用该组件时，不要调用本工具的任何 action，也不要读取或创建日程。普通学习问答或仅要求学习建议时不要启用。',
+      '插件会自动检测对话中的学习计划/复习规划/作息时间表等规划类文档并自动开启本对话的学习日历（auto-enable），此时无需再调用 enable；只有用户明确要求把安排记入、修改或查看日程时，才用 list、add、update、remove。',
       'enable 只对当前对话生效；启用后一直保留（刷新、重启 DSH 后仍在），无需重复开启。之后用户要求记录、修改或查看本对话的学习日程时，用 list、add、update、remove。',
       '日期用 YYYY-MM-DD，时间用 24 小时制 HH:mm；startTime 和 endTime 都省略表示全天；结束时间必须晚于开始时间。每个对话最多 200 条日程。',
     ].join(''),

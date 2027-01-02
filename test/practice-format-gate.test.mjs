@@ -84,3 +84,32 @@ test('格式门禁：连续 3 次都不合规时保留题目并返回未通过�
   const rendered = tools.qg_practice.output.render(args, result).map(part => part.text).join('\n');
   assert.match(rendered, /公式格式自检：未通过/);
 });
+
+test('格式门禁：带字母/根号的 ASCII 斜杠分数被退回，改成 \\frac 后通过', async () => {
+  const slashQuestion = {
+    type: 'single',
+    difficulty: 2,
+    stem: '物体做圆周运动，速度 $v=s/t$，向心加速度 $a=v^2/r$，$v=\\sqrt{2h/g}$，则（ ）',
+    options: ['A. 1', 'B. 2', 'C. 3', 'D. 4'],
+    answer: 'B',
+    analysis: '由 $\\omega=2\\pi/T$ 和 $F=GMm/r^2$ 可得。',
+  };
+  const fixedQuestion = {
+    type: 'single',
+    difficulty: 2,
+    stem: '物体做圆周运动，速度 $v=\\frac{s}{t}$，向心加速度 $a=\\frac{v^2}{r}$，$v=\\sqrt{\\frac{2h}{g}}$，则（ ）',
+    options: ['A. 1', 'B. 2', 'C. 3', 'D. 4'],
+    answer: 'B',
+    analysis: '由 $\\omega=\\frac{2\\pi}{T}$ 和 $F=\\frac{GMm}{r^2}$ 可得。',
+  };
+  const physicsArgs = { ...args, topic: '圆周运动', subject: '物理' };
+  const { ctx, requests } = createFakeLlm([wrap(slashQuestion), wrap(fixedQuestion)]);
+  const tools = registerTools(ctx);
+  const result = await tools.qg_practice.execute(physicsArgs, exec());
+  assert.equal(requests.length, 2);
+  assert.equal(result.attempts, 2);
+  assert.equal(result.formatCheck.ok, true);
+  const feedbackText = JSON.stringify(requests[1].messages);
+  assert.match(feedbackText, /ASCII 斜杠/);
+  assert.match(feedbackText, /\\frac\{\}\{\}/);
+});
